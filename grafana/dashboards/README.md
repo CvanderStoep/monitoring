@@ -4,11 +4,15 @@
 |---|---|---|
 | `home-automation.json` | "Home automation logging RP400" | `DtSJnhzgz` |
 | `ev-charging.json` | "Laadalgoritme (ev-charging)": wat ev-charging zou doen naast wat de laadpaal deed | `ev-charging` |
+| `zonnepanelen.json` | "Zonnepanelen": opbrengst nu/vandaag/maand/jaar, zelfverbruik, dit jaar vs. vorig jaar | `zonnepanelen` |
 
 Deze bestanden zijn de **enige bron**: bij `docker compose up` laadt Grafana op de Mac en op de Pi
 precies deze versies (provisioning, zie `grafana/provisioning/dashboards/dashboards.yml`; elk `.json`-bestand
-in deze map wordt geladen). Hieronder geldt voor beide wat er over `home-automation.json` staat; bij
-`ev-charging.json` is de uid `ev-charging`.
+in deze map wordt geladen). Hieronder geldt voor alle dashboards wat er over `home-automation.json` staat (met hun eigen uid).
+
+In `zonnepanelen.json` rekenen de dagtotalen bewust in UTC: de omvormer zette `power today` (in elk geval
+t/m 2025) pas om middernacht UTC op 0, dus dagvensters in Nederlandse tijd zouden het totaal van gisteren
+dubbel tellen. Nep-punten van de logger (power > 4000 W, power today > 40 kWh) worden weggefilterd.
 
 - Formaat: klassiek Grafana-dashboard-JSON (schemaVersion 42).
 - Opslaan in de Grafana-interface staat uit (`allowUiUpdates: false`), zodat Grafana en git
