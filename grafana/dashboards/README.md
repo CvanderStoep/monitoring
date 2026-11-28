@@ -1,8 +1,14 @@
-# Grafana-dashboard
+# Grafana-dashboards
 
-`home-automation.json` is het dashboard "Home automation logging RP400" (uid `DtSJnhzgz`).
-Dit bestand is de **enige bron**: bij `docker compose up` laadt Grafana op de Mac en op de Pi
-precies deze versie (provisioning, zie `grafana/provisioning/dashboards/dashboards.yml`).
+| Bestand | Dashboard | uid |
+|---|---|---|
+| `home-automation.json` | "Home automation logging RP400" | `DtSJnhzgz` |
+| `ev-charging.json` | "Laadalgoritme (ev-charging)": wat ev-charging zou doen naast wat de laadpaal deed | `ev-charging` |
+
+Deze bestanden zijn de **enige bron**: bij `docker compose up` laadt Grafana op de Mac en op de Pi
+precies deze versies (provisioning, zie `grafana/provisioning/dashboards/dashboards.yml`; elk `.json`-bestand
+in deze map wordt geladen). Hieronder geldt voor beide wat er over `home-automation.json` staat; bij
+`ev-charging.json` is de uid `ev-charging`.
 
 - Formaat: klassiek Grafana-dashboard-JSON (schemaVersion 42).
 - Opslaan in de Grafana-interface staat uit (`allowUiUpdates: false`), zodat Grafana en git
