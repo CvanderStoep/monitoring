@@ -315,7 +315,7 @@
       "id": 6,
       "type": "stat",
       "title": "Beste dag dit jaar",
-      "description": "",
+      "description": "Hoogste dagopbrengst van dit jaar; de datum staat boven het getal.",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -333,7 +333,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "import \"date\"\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.truncate(t: now(), unit: 1y))\n  |> filter(fn: (r) => r._measurement == \"solarpanel\" and r._field == \"power today\" and r.location == \"Delfgauw\")\n  |> filter(fn: (r) => r._value < 40.0)\n  |> aggregateWindow(every: 1d, fn: max, createEmpty: false, timeSrc: \"_start\")\n  |> max()\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "import \"date\"\nmonths = [\"jan\", \"feb\", \"mrt\", \"apr\", \"mei\", \"jun\", \"jul\", \"aug\", \"sep\", \"okt\", \"nov\", \"dec\"]\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.truncate(t: now(), unit: 1y))\n  |> filter(fn: (r) => r._measurement == \"solarpanel\" and r._field == \"power today\" and r.location == \"Delfgauw\")\n  |> filter(fn: (r) => r._value < 40.0)\n  |> aggregateWindow(every: 1d, fn: max, createEmpty: false, timeSrc: \"_start\")\n  |> group()\n  |> max()\n  |> map(fn: (r) => ({_value: r._value, dag: string(v: date.monthDay(t: r._time)) + \" \" + months[date.month(t: r._time) - 1]}))\n  |> group(columns: [\"dag\"])"
         }
       ],
       "fieldConfig": {
@@ -348,29 +348,13 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byName",
-              "options": "_time"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "time:D MMM"
-              },
-              {
-                "id": "displayName",
-                "value": "op"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "_value"
+              "id": "byType",
+              "options": "number"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "kWh"
+                "value": "${__field.labels.dag}"
               }
             ]
           }
@@ -381,7 +365,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/.*/",
+          "fields": "",
           "values": false
         },
         "colorMode": "value",
