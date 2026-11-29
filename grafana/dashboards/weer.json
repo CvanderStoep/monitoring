@@ -644,7 +644,7 @@
       "id": 11,
       "type": "timeseries",
       "title": "Temperatuur binnen",
-      "description": "Hue-bewegingssensoren per verdieping; grijs gestreept: buiten.",
+      "description": "Hue-bewegingssensoren per verdieping.",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -663,14 +663,6 @@
             "uid": "FcHP1367k"
           },
           "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"hue_temperature\" and r._field == \"temperature\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field:\n      if r.sensor == \"ground_floor\" then \"Begane grond\"\n      else if r.sensor == \"first_floor\" then \"1e verdieping\"\n      else if r.sensor == \"second_floor\" then \"2e verdieping\"\n      else if r.sensor == \"trap\" then \"Trap\"\n      else r.sensor}))\n  |> group(columns: [\"_field\"])"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "FcHP1367k"
-          },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"temperature\" and r.location == \"Delfgauw\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -686,41 +678,7 @@
             "spanNulls": 3600000
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "B"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Buiten"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#8E8E8E"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    6,
-                    6
-                  ]
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 1
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
