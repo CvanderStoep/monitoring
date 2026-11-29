@@ -26,16 +26,18 @@
           "type": "influxdb",
           "uid": "FcHP1367k"
         },
-        "definition": "import \"influxdata/influxdb/schema\"\n\nschema.tagValues(bucket: \"localdatadb2\", tag: \"location\")",
-        "query": "import \"influxdata/influxdb/schema\"\n\nschema.tagValues(bucket: \"localdatadb2\", tag: \"location\")",
+        "definition": "import \"influxdata/influxdb/schema\"\n\nschema.tagValues(bucket: \"localdatadb2\", tag: \"location\", start: -1d,\n  predicate: (r) => r._measurement == \"temperature\")",
+        "query": "import \"influxdata/influxdb/schema\"\n\nschema.tagValues(bucket: \"localdatadb2\", tag: \"location\", start: -1d,\n  predicate: (r) => r._measurement == \"temperature\")",
         "current": {
           "text": [
             "Delfgauw",
-            "De Bilt"
+            "Rotterdam",
+            "Lausanne"
           ],
           "value": [
             "Delfgauw",
-            "De Bilt"
+            "Rotterdam",
+            "Lausanne"
           ]
         },
         "multi": true,
@@ -1102,7 +1104,7 @@
     {
       "id": 40,
       "type": "table",
-      "title": "Weer in andere steden",
+      "title": "Weer per stad",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
