@@ -671,7 +671,7 @@
               },
               {
                 "id": "decimals",
-                "value": 3
+                "value": 2
               },
               {
                 "id": "color",
@@ -1167,7 +1167,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyEUR",
-          "decimals": 3,
+          "decimals": 2,
           "custom": {
             "fillOpacity": 85,
             "gradientMode": "none",

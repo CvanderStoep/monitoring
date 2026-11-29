@@ -286,7 +286,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "kwatth",
-          "decimals": 0,
+          "decimals": 2,
           "color": {
             "mode": "fixed",
             "fixedColor": "#FF780A"
@@ -958,7 +958,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "kwatth",
-          "decimals": 0,
+          "decimals": 1,
           "min": 0,
           "custom": {
             "drawStyle": "line",
