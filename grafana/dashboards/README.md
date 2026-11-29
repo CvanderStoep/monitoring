@@ -6,6 +6,7 @@
 | `ev-charging.json` | "Laadalgoritme (ev-charging)": wat ev-charging zou doen naast wat de laadpaal deed | `ev-charging` |
 | `zonnepanelen.json` | "Zonnepanelen": opbrengst nu/vandaag/maand/jaar, zelfverbruik, dit jaar vs. vorig jaar | `zonnepanelen` |
 | `weer.json` | "Weer": buiten (OpenWeatherMap, Buienradar), binnen (Hue), wind, regen, steden | `weer` |
+| `thuisbatterij.json` | "Thuisbatterij": winst (met/zonder salderen), laden/ontladen, laadniveau, prijzen | `thuisbatterij` |
 
 Deze bestanden zijn de **enige bron**: bij `docker compose up` laadt Grafana op de Mac en op de Pi
 precies deze versies (provisioning, zie `grafana/provisioning/dashboards/dashboards.yml`; elk `.json`-bestand
