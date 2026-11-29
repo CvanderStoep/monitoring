@@ -381,13 +381,13 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "kwatth",
+          "unit": "suffix: kWh",
           "decimals": 2,
           "color": {
             "mode": "fixed",
             "fixedColor": "#73BF69"
           },
-          "noValue": "0 kWh"
+          "noValue": "0.00 kWh"
         },
         "overrides": []
       },
@@ -435,13 +435,13 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "kwatth",
+          "unit": "suffix: kWh",
           "decimals": 2,
           "color": {
             "mode": "fixed",
             "fixedColor": "#FF9830"
           },
-          "noValue": "0 kWh"
+          "noValue": "0.00 kWh"
         },
         "overrides": []
       },
