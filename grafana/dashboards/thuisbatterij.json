@@ -877,6 +877,78 @@
       }
     },
     {
+      "id": 15,
+      "type": "barchart",
+      "title": "Stroomprijs vandaag en morgen",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "description": "Marktprijs per uur (EnergyZero, incl. btw, excl. energiebelasting). De prijzen van morgen staan er vanaf ongeveer 13:00. Groen = goedkoop (laden), rood = duur (ontladen). Bron: measurement energy_prices, geschreven door ev-charging.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: today, stop: date.add(d: 2d, to: today))\n  |> filter(fn: (r) => r._measurement == \"energy_prices\" and r._field == \"price\")\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> sort(columns: [\"_time\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "decimals": 2,
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "gradientMode": "none",
+            "lineWidth": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Prijs per kWh"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 60,
+        "showValue": "never",
+        "barWidth": 0.9,
+        "groupWidth": 0.9,
+        "orientation": "vertical",
+        "stacking": "none",
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
       "id": 20,
       "type": "barchart",
       "title": "Winst per dag (30 dagen)",
@@ -889,7 +961,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 16
+        "y": 24
       },
       "targets": [
         {
@@ -976,7 +1048,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 16
+        "y": 24
       },
       "targets": [
         {
@@ -1062,7 +1134,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 25
+        "y": 33
       },
       "timeFrom": "now/y",
       "hideTimeOverride": true,
@@ -1152,7 +1224,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 25
+        "y": 33
       },
       "targets": [
         {
