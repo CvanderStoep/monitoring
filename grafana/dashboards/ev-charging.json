@@ -47,7 +47,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({_time: r._time, _value: r._value / 1000.0}))\n  |> yield(name: \"Werkelijk (Zaptec)\")"
+          "query": "import \"date\"\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 1d, from: v.timeRangeStart), stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: true)\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= v.timeRangeStart and r._time <= now())\n  |> map(fn: (r) => ({_time: r._time, _value: r._value / 1000.0}))\n  |> yield(name: \"Werkelijk (Zaptec)\")"
         },
         {
           "refId": "B",
@@ -230,7 +230,25 @@
               },
               {
                 "id": "custom.lineWidth",
-                "value": 1
+                "value": 2
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "€/kWh"
+              },
+              {
+                "id": "custom.axisColorMode",
+                "value": "series"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dot",
+                  "dash": [
+                    2,
+                    6
+                  ]
+                }
               }
             ]
           }
@@ -352,7 +370,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({_time: r._time, _value: r._value / 1000.0}))\n  |> yield(name: \"Werkelijk (Zaptec)\")"
+          "query": "import \"date\"\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 1d, from: v.timeRangeStart), stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: true)\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= v.timeRangeStart and r._time <= now())\n  |> map(fn: (r) => ({_time: r._time, _value: r._value / 1000.0}))\n  |> yield(name: \"Werkelijk (Zaptec)\")"
         },
         {
           "refId": "B",
