@@ -1,7 +1,7 @@
 {
   "uid": "ev-charging",
   "title": "Laadalgoritme (ev-charging)",
-  "description": "Droge modus: wat ev-charging zou doen naast wat de Zaptec-laadpaal werkelijk doet. Bron: monitoring/grafana/dashboards/ev-charging.json",
+  "description": "Droge modus: wat algoritme A en B zouden doen naast wat de Zaptec-laadpaal werkelijk doet. Bron: monitoring/grafana/dashboards/ev-charging.json",
   "tags": [
     "ev-charging",
     "laadpaal"
@@ -28,8 +28,8 @@
     {
       "id": 1,
       "type": "timeseries",
-      "title": "Laden: wat Zaptec deed vs. wat ons algoritme zou doen",
-      "description": "Groen: echt laadvermogen (Zaptec stuurt nu). Blauw: wat ev-charging in droge modus zou laden (kW, begrensd op wat de auto haalt; 0 als de auto niet laadt). Paars gestreept: het prijsplan, ook vooruit. Geel: zonne-overschot voor de auto. Oranje (rechts): marktprijs per uur (EnergyZero).",
+      "title": "Laden: Zaptec vs. algoritme A en B",
+      "description": "Groen: echt laadvermogen (Zaptec stuurt nu). Blauw: algoritme A (zon eerst, dan de goedkoopste uren tot vertrek). Roze: algoritme B (24 uur vanaf inpluggen, goedkoopste blok voor 50 %, dan doorladen). Gestreept: hun plannen, ook vooruit. Beide in droge modus, in kW begrensd op wat de auto haalt. Geel: zonne-overschot. Oranje gestippeld (rechts): marktprijs per uur.",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -55,7 +55,15 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "// Ons algoritme (zou laden), in kW. Sinds 2026-12-01 schrijft ev-charging would_kw; daarvoor dezelfde\n// berekening uit de oude velden: 0 als er geen auto laadt of mag laden, anders de stroom x 230 V,\n// begrensd op het verwachte vermogen van de auto (charge_power_kw).\nfrom(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and (r._field == \"would_kw\" or r._field == \"current_a\"\n      or r._field == \"charger_mode\" or r._field == \"mode\" or r._field == \"charge_power_kw\"))\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> map(fn: (r) => ({_time: r._time, _value:\n      if exists r.would_kw then r.would_kw\n      else if r.mode != \"uit\" and (r.charger_mode == \"connected_requesting\" or r.charger_mode == \"connected_charging\")\n              and exists r.current_a and r.current_a > 0\n        then (if float(v: r.current_a) * 0.23 < r.charge_power_kw then float(v: r.current_a) * 0.23 else r.charge_power_kw)\n      else 0.0}))\n  |> group()\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"Ons algoritme (zou laden)\")"
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and not exists r.algo and (r._field == \"would_kw\"\n      or r._field == \"current_a\" or r._field == \"charger_mode\" or r._field == \"mode\" or r._field == \"charge_power_kw\"))\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> map(fn: (r) => ({_time: r._time, _value:\n      if exists r.would_kw then r.would_kw\n      else if r.mode != \"uit\" and (r.charger_mode == \"connected_requesting\" or r.charger_mode == \"connected_charging\")\n              and exists r.current_a and r.current_a > 0\n        then (if float(v: r.current_a) * 0.23 < r.charge_power_kw then float(v: r.current_a) * 0.23 else r.charge_power_kw)\n      else 0.0}))\n  |> group()\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"A: zon + goedkoopste uren\")"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r.algo == \"b\" and r._field == \"would_kw\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"B: 24-uursvenster\")"
         },
         {
           "refId": "C",
@@ -63,7 +71,15 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "import \"date\"\nfrom(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging_plan\" and r._field == \"planned_kw\")\n  |> filter(fn: (r) => date.minute(t: r._time) % 15 == 0 and date.second(t: r._time) == 0)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"Gepland (prijsplan)\")"
+          "query": "import \"date\"\nfrom(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging_plan\" and not exists r.algo and r._field == \"planned_kw\")\n  |> filter(fn: (r) => date.minute(t: r._time) % 15 == 0 and date.second(t: r._time) == 0)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"Plan A\")"
+        },
+        {
+          "refId": "G",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nfrom(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging_plan\" and r.algo == \"b\" and r._field == \"planned_kw\")\n  |> filter(fn: (r) => date.minute(t: r._time) % 15 == 0 and date.second(t: r._time) == 0)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"Plan B (blok)\")"
         },
         {
           "refId": "D",
@@ -71,7 +87,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r._field == \"available_w\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({_time: r._time, _value: if r._value > 0.0 then r._value / 1000.0 else 0.0}))\n  |> yield(name: \"Zon beschikbaar voor auto\")"
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and not exists r.algo and r._field == \"available_w\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({_time: r._time, _value: if r._value > 0.0 then r._value / 1000.0 else 0.0}))\n  |> yield(name: \"Zon beschikbaar voor auto\")"
         },
         {
           "refId": "E",
@@ -111,7 +127,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "green"
+                  "fixedColor": "#73BF69"
                 }
               }
             ]
@@ -124,14 +140,37 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ons algoritme (zou laden)"
+                "value": "A: zon + goedkoopste uren (zou laden)"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "blue"
+                  "fixedColor": "#5794F2"
                 }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "F"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "B: 24-uursvenster (zou laden)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E05BAB"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
               }
             ]
           },
@@ -143,13 +182,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Gepland (prijsplan)"
+                "value": "Plan A"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "purple"
+                  "fixedColor": "#5794F2"
                 }
               },
               {
@@ -165,6 +204,47 @@
               {
                 "id": "custom.fillOpacity",
                 "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "G"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Plan B (gekozen blok)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E05BAB"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
               }
             ]
           },
@@ -269,13 +349,13 @@
     {
       "id": 2,
       "type": "state-timeline",
-      "title": "Beslissing ons algoritme en laadstatus Zaptec",
+      "title": "Beslissingen A en B en laadstatus Zaptec",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
       },
       "gridPos": {
-        "h": 6,
+        "h": 7,
         "w": 24,
         "x": 0,
         "y": 11
@@ -287,7 +367,15 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r._field == \"reason\")\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"Beslissing ons algoritme\")"
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and not exists r.algo and r._field == \"reason\")\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"A\")"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r.algo == \"b\" and r._field == \"reason\")\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"B\")"
         },
         {
           "refId": "B",
@@ -301,12 +389,140 @@
       "fieldConfig": {
         "defaults": {
           "custom": {
-            "fillOpacity": 70,
+            "fillOpacity": 85,
             "lineWidth": 0
           },
           "color": {
-            "mode": "palette-classic"
-          }
+            "mode": "fixed",
+            "fixedColor": "#6C737E"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "wachten": {
+                  "text": "wacht",
+                  "color": "#6C737E",
+                  "index": 0
+                },
+                "goedkoop uur": {
+                  "text": "laden (goedkoop)",
+                  "color": "#73BF69",
+                  "index": 1
+                },
+                "zon": {
+                  "text": "zon",
+                  "color": "#F2CC0C",
+                  "index": 2
+                },
+                "te weinig tijd": {
+                  "text": "laden (krap)",
+                  "color": "#FF9830",
+                  "index": 3
+                },
+                "geen prijzen": {
+                  "text": "laden (geen prijs)",
+                  "color": "#FF9830",
+                  "index": 4
+                },
+                "na vertrek": {
+                  "text": "laden (na vertrek)",
+                  "color": "#FF9830",
+                  "index": 5
+                },
+                "klaar": {
+                  "text": "klaar",
+                  "color": "#5794F2",
+                  "index": 6
+                },
+                "vol": {
+                  "text": "vol",
+                  "color": "#5794F2",
+                  "index": 7
+                },
+                "niet aangesloten": {
+                  "text": "los",
+                  "color": "#3D414A",
+                  "index": 8
+                },
+                "modus uit": {
+                  "text": "uit",
+                  "color": "#6C737E",
+                  "index": 9
+                },
+                "direct": {
+                  "text": "direct",
+                  "color": "#F2495C",
+                  "index": 10
+                },
+                "doorladen tot volgend laaduur": {
+                  "text": "laden (door)",
+                  "color": "#96D98D",
+                  "index": 11
+                },
+                "wachten op venster": {
+                  "text": "wacht",
+                  "color": "#6C737E",
+                  "index": 12
+                },
+                "venster begonnen": {
+                  "text": "laden",
+                  "color": "#73BF69",
+                  "index": 13
+                },
+                "doorladen tot vol": {
+                  "text": "laden",
+                  "color": "#73BF69",
+                  "index": 14
+                },
+                "disconnected": {
+                  "text": "los",
+                  "color": "#3D414A",
+                  "index": 15
+                },
+                "connected_requesting": {
+                  "text": "wacht",
+                  "color": "#6C737E",
+                  "index": 16
+                },
+                "connected_charging": {
+                  "text": "laadt",
+                  "color": "#73BF69",
+                  "index": 17
+                },
+                "connected_finished": {
+                  "text": "vol",
+                  "color": "#5794F2",
+                  "index": 18
+                },
+                "unknown": {
+                  "text": "?",
+                  "color": "#3D414A",
+                  "index": 19
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": ".*hysterese.*",
+                "result": {
+                  "text": "hysterese",
+                  "color": "#B877D9"
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "niet aangesloten.*",
+                "result": {
+                  "text": "los",
+                  "color": "#3D414A"
+                }
+              }
+            }
+          ]
         },
         "overrides": [
           {
@@ -317,7 +533,19 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ons algoritme"
+                "value": "Algoritme A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Algoritme B"
               }
             ]
           },
@@ -338,10 +566,12 @@
       "options": {
         "mergeValues": true,
         "showValue": "auto",
-        "alignValue": "left",
-        "rowHeight": 0.8,
+        "alignValue": "center",
+        "rowHeight": 0.85,
         "legend": {
-          "showLegend": false
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
         },
         "tooltip": {
           "mode": "single"
@@ -358,10 +588,10 @@
         "uid": "FcHP1367k"
       },
       "gridPos": {
-        "h": 8,
+        "h": 12,
         "w": 16,
         "x": 0,
-        "y": 17
+        "y": 18
       },
       "targets": [
         {
@@ -409,7 +639,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "green"
+                  "fixedColor": "#73BF69"
                 }
               }
             ]
@@ -450,7 +680,8 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Nog nodig",
+      "title": "A: nog nodig",
+      "description": "",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -459,7 +690,7 @@
         "h": 4,
         "w": 4,
         "x": 16,
-        "y": 17
+        "y": 18
       },
       "targets": [
         {
@@ -468,17 +699,17 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r._field == \"remaining_kwh\")\n  |> last()\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"Nog nodig\")"
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and not exists r.algo and r._field == \"remaining_kwh\")\n  |> last()\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"A: nog nodig\")"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "kwatth",
           "decimals": 1,
           "color": {
             "mode": "fixed",
-            "fixedColor": "blue"
-          }
+            "fixedColor": "#5794F2"
+          },
+          "unit": "kwatth"
         },
         "overrides": []
       },
@@ -492,13 +723,15 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value",
+        "justifyMode": "center"
       }
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "Zou zetten",
+      "title": "A: beslissing",
+      "description": "",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -506,8 +739,8 @@
       "gridPos": {
         "h": 4,
         "w": 4,
-        "x": 16,
-        "y": 21
+        "x": 20,
+        "y": 18
       },
       "targets": [
         {
@@ -516,17 +749,193 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r._field == \"current_a\")\n  |> last()\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"Zou zetten\")"
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and not exists r.algo and r._field == \"reason\")\n  |> last()\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"A: beslissing\")"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "amp",
           "decimals": 1,
           "color": {
             "mode": "fixed",
-            "fixedColor": "blue"
-          }
+            "fixedColor": "#5794F2"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "wachten": {
+                  "text": "wacht",
+                  "color": "#6C737E",
+                  "index": 0
+                },
+                "goedkoop uur": {
+                  "text": "laden (goedkoop)",
+                  "color": "#73BF69",
+                  "index": 1
+                },
+                "zon": {
+                  "text": "zon",
+                  "color": "#F2CC0C",
+                  "index": 2
+                },
+                "te weinig tijd": {
+                  "text": "laden (krap)",
+                  "color": "#FF9830",
+                  "index": 3
+                },
+                "geen prijzen": {
+                  "text": "laden (geen prijs)",
+                  "color": "#FF9830",
+                  "index": 4
+                },
+                "na vertrek": {
+                  "text": "laden (na vertrek)",
+                  "color": "#FF9830",
+                  "index": 5
+                },
+                "klaar": {
+                  "text": "klaar",
+                  "color": "#5794F2",
+                  "index": 6
+                },
+                "vol": {
+                  "text": "vol",
+                  "color": "#5794F2",
+                  "index": 7
+                },
+                "niet aangesloten": {
+                  "text": "los",
+                  "color": "#3D414A",
+                  "index": 8
+                },
+                "modus uit": {
+                  "text": "uit",
+                  "color": "#6C737E",
+                  "index": 9
+                },
+                "direct": {
+                  "text": "direct",
+                  "color": "#F2495C",
+                  "index": 10
+                },
+                "doorladen tot volgend laaduur": {
+                  "text": "laden (door)",
+                  "color": "#96D98D",
+                  "index": 11
+                },
+                "wachten op venster": {
+                  "text": "wacht",
+                  "color": "#6C737E",
+                  "index": 12
+                },
+                "venster begonnen": {
+                  "text": "laden",
+                  "color": "#73BF69",
+                  "index": 13
+                },
+                "doorladen tot vol": {
+                  "text": "laden",
+                  "color": "#73BF69",
+                  "index": 14
+                },
+                "disconnected": {
+                  "text": "los",
+                  "color": "#3D414A",
+                  "index": 15
+                },
+                "connected_requesting": {
+                  "text": "wacht",
+                  "color": "#6C737E",
+                  "index": 16
+                },
+                "connected_charging": {
+                  "text": "laadt",
+                  "color": "#73BF69",
+                  "index": 17
+                },
+                "connected_finished": {
+                  "text": "vol",
+                  "color": "#5794F2",
+                  "index": 18
+                },
+                "unknown": {
+                  "text": "?",
+                  "color": "#3D414A",
+                  "index": 19
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": ".*hysterese.*",
+                "result": {
+                  "text": "hysterese",
+                  "color": "#B877D9"
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "niet aangesloten.*",
+                "result": {
+                  "text": "los",
+                  "color": "#3D414A"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "A: zou zetten",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 22
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and not exists r.algo and r._field == \"current_a\")\n  |> last()\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"A: zou zetten\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "unit": "amp"
         },
         "overrides": []
       },
@@ -540,59 +949,15 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
-      }
-    },
-    {
-      "id": 6,
-      "type": "stat",
-      "title": "Reden",
-      "datasource": {
-        "type": "influxdb",
-        "uid": "FcHP1367k"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 20,
-        "y": 17
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "FcHP1367k"
-          },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r._field == \"reason\")\n  |> last()\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"Reden\")"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/.*/",
-          "values": false
-        },
-        "colorMode": "none",
-        "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value",
+        "justifyMode": "center"
       }
     },
     {
       "id": 7,
       "type": "stat",
-      "title": "Modus",
+      "title": "B: beslissing",
+      "description": "",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -601,7 +966,7 @@
         "h": 4,
         "w": 4,
         "x": 20,
-        "y": 21
+        "y": 22
       },
       "targets": [
         {
@@ -610,15 +975,143 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r._field == \"mode\")\n  |> last()\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"Modus\")"
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r.algo == \"b\" and r._field == \"reason\")\n  |> last()\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"B: beslissing\")"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "decimals": 1,
           "color": {
             "mode": "fixed",
-            "fixedColor": "text"
-          }
+            "fixedColor": "#E05BAB"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "wachten": {
+                  "text": "wacht",
+                  "color": "#6C737E",
+                  "index": 0
+                },
+                "goedkoop uur": {
+                  "text": "laden (goedkoop)",
+                  "color": "#73BF69",
+                  "index": 1
+                },
+                "zon": {
+                  "text": "zon",
+                  "color": "#F2CC0C",
+                  "index": 2
+                },
+                "te weinig tijd": {
+                  "text": "laden (krap)",
+                  "color": "#FF9830",
+                  "index": 3
+                },
+                "geen prijzen": {
+                  "text": "laden (geen prijs)",
+                  "color": "#FF9830",
+                  "index": 4
+                },
+                "na vertrek": {
+                  "text": "laden (na vertrek)",
+                  "color": "#FF9830",
+                  "index": 5
+                },
+                "klaar": {
+                  "text": "klaar",
+                  "color": "#5794F2",
+                  "index": 6
+                },
+                "vol": {
+                  "text": "vol",
+                  "color": "#5794F2",
+                  "index": 7
+                },
+                "niet aangesloten": {
+                  "text": "los",
+                  "color": "#3D414A",
+                  "index": 8
+                },
+                "modus uit": {
+                  "text": "uit",
+                  "color": "#6C737E",
+                  "index": 9
+                },
+                "direct": {
+                  "text": "direct",
+                  "color": "#F2495C",
+                  "index": 10
+                },
+                "doorladen tot volgend laaduur": {
+                  "text": "laden (door)",
+                  "color": "#96D98D",
+                  "index": 11
+                },
+                "wachten op venster": {
+                  "text": "wacht",
+                  "color": "#6C737E",
+                  "index": 12
+                },
+                "venster begonnen": {
+                  "text": "laden",
+                  "color": "#73BF69",
+                  "index": 13
+                },
+                "doorladen tot vol": {
+                  "text": "laden",
+                  "color": "#73BF69",
+                  "index": 14
+                },
+                "disconnected": {
+                  "text": "los",
+                  "color": "#3D414A",
+                  "index": 15
+                },
+                "connected_requesting": {
+                  "text": "wacht",
+                  "color": "#6C737E",
+                  "index": 16
+                },
+                "connected_charging": {
+                  "text": "laadt",
+                  "color": "#73BF69",
+                  "index": 17
+                },
+                "connected_finished": {
+                  "text": "vol",
+                  "color": "#5794F2",
+                  "index": 18
+                },
+                "unknown": {
+                  "text": "?",
+                  "color": "#3D414A",
+                  "index": 19
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": ".*hysterese.*",
+                "result": {
+                  "text": "hysterese",
+                  "color": "#B877D9"
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "niet aangesloten.*",
+                "result": {
+                  "text": "los",
+                  "color": "#3D414A"
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -630,9 +1123,110 @@
           "fields": "/.*/",
           "values": false
         },
-        "colorMode": "none",
+        "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "B: blok begint",
+      "description": "Begin van het goedkoopste blok binnen 24 uur na het inpluggen (zolang B nog niet laadt).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 26
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r.algo == \"b\" and r._field == \"window_start\")\n  |> last()\n  |> keep(columns: [\"_value\"])\n  |> map(fn: (r) => ({_value: float(v: r._value) * 1000.0}))\n  |> yield(name: \"B: blok begint\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#E05BAB"
+          },
+          "unit": "time:dd D MMM HH:mm"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "B: gem. prijs blok",
+      "description": "Gemiddelde marktprijs van het gekozen blok (incl. btw, excl. energiebelasting).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 26
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r.algo == \"b\" and r._field == \"window_avg_price\")\n  |> last()\n  |> keep(columns: [\"_value\"])\n  |> yield(name: \"B: gem. prijs blok\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#E05BAB"
+          },
+          "unit": "currencyEUR"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
       }
     }
   ]
