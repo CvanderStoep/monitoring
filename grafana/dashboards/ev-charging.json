@@ -29,7 +29,7 @@
       "id": 1,
       "type": "timeseries",
       "title": "Laden: wat Zaptec deed vs. wat ons algoritme zou doen",
-      "description": "Groen: echt laadvermogen (Zaptec stuurt nu). Blauw: de stroom die ev-charging in droge modus zou zetten (A × 230 V; de auto neemt soms minder af). Paars gestreept: het prijsplan, ook vooruit. Geel: zonne-overschot voor de auto. Oranje (rechts): prijs per uur uit het plan.",
+      "description": "Groen: echt laadvermogen (Zaptec stuurt nu). Blauw: wat ev-charging in droge modus zou laden (kW, begrensd op wat de auto haalt; 0 als de auto niet laadt). Paars gestreept: het prijsplan, ook vooruit. Geel: zonne-overschot voor de auto. Oranje (rechts): marktprijs per uur (EnergyZero).",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -55,7 +55,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r._field == \"current_a\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: r._value) * 230.0 / 1000.0}))\n  |> yield(name: \"Ons algoritme (zou zetten)\")"
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r._field == \"would_kw\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"Ons algoritme (zou laden)\")"
         },
         {
           "refId": "C",
@@ -63,7 +63,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging_plan\" and r._field == \"planned_kw\")\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"Gepland (prijsplan)\")"
+          "query": "import \"date\"\nfrom(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging_plan\" and r._field == \"planned_kw\")\n  |> filter(fn: (r) => date.minute(t: r._time) % 15 == 0 and date.second(t: r._time) == 0)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"Gepland (prijsplan)\")"
         },
         {
           "refId": "D",
@@ -79,7 +79,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging_plan\" and r._field == \"price\")\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"Prijs (EUR/kWh)\")"
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"energy_prices\" and r._field == \"price\")\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"Prijs (EUR/kWh)\")"
         }
       ],
       "fieldConfig": {
@@ -124,7 +124,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ons algoritme (zou zetten)"
+                "value": "Ons algoritme (zou laden)"
               },
               {
                 "id": "color",
