@@ -55,7 +55,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and r._field == \"would_kw\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> yield(name: \"Ons algoritme (zou laden)\")"
+          "query": "// Ons algoritme (zou laden), in kW. Sinds 2026-12-01 schrijft ev-charging would_kw; daarvoor dezelfde\n// berekening uit de oude velden: 0 als er geen auto laadt of mag laden, anders de stroom x 230 V,\n// begrensd op het verwachte vermogen van de auto (charge_power_kw).\nfrom(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ev_charging\" and (r._field == \"would_kw\" or r._field == \"current_a\"\n      or r._field == \"charger_mode\" or r._field == \"mode\" or r._field == \"charge_power_kw\"))\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> map(fn: (r) => ({_time: r._time, _value:\n      if exists r.would_kw then r.would_kw\n      else if r.mode != \"uit\" and (r.charger_mode == \"connected_requesting\" or r.charger_mode == \"connected_charging\")\n              and exists r.current_a and r.current_a > 0\n        then (if float(v: r.current_a) * 0.23 < r.charge_power_kw then float(v: r.current_a) * 0.23 else r.charge_power_kw)\n      else 0.0}))\n  |> group()\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> yield(name: \"Ons algoritme (zou laden)\")"
         },
         {
           "refId": "C",
