@@ -830,7 +830,8 @@
         "x": 12,
         "y": 14
       },
-      "description": "Buienradar Delft: neerslag per uur in het gekozen tijdvak.",
+      "timeFrom": "3d",
+      "description": "Buienradar Delft: neerslag per uur, altijd de laatste 3 dagen (los van het gekozen tijdvak).",
       "targets": [
         {
           "refId": "A",
@@ -917,7 +918,8 @@
           "decimals": 1,
           "min": 0,
           "color": {
-            "mode": "continuous-blues"
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
           },
           "custom": {
             "fillOpacity": 85,
@@ -941,7 +943,7 @@
         ]
       },
       "options": {
-        "showValue": "never",
+        "showValue": "auto",
         "barWidth": 0.8,
         "groupWidth": 0.8,
         "orientation": "vertical",
