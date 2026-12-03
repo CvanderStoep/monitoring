@@ -613,6 +613,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "celsius",
+          "decimals": 1,
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "smooth",
@@ -670,6 +671,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "celsius",
+          "decimals": 1,
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "smooth",
@@ -735,6 +737,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "velocityms",
+          "decimals": 1,
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "smooth",
