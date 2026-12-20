@@ -5,9 +5,11 @@
 #
 # Werkwijze:
 #   1. op de Pi: "influx backup" naar /tmp/backup in de container
-#   2. die map als tar-stroom via ssh direct naar deze Mac (geen extra kopie op de SD-kaart of in Downloads)
-#   3. op de Mac controleren: elk bestand uit het manifest aanwezig, met de juiste grootte en een geldige gzip
-#   4. pas als alles klopt krijgt de map zijn definitieve naam; anders blijft er niets halfs achter
+#   2. die map als tar-stroom via ssh naar een tijdelijke lokale map op deze Mac (geen extra kopie op de SD-kaart)
+#   3. lokaal controleren: elk bestand uit het manifest aanwezig, met de juiste grootte en een geldige gzip
+#   4. naar OneDrive kopiëren (als .partial), de kopie vergelijken met de lokale map, en pas dan de definitieve naam;
+#      anders blijft er niets halfs achter
+# Niet rechtstreeks naar OneDrive uitpakken: dat gaf op 2026-12-20 "Write failed: Operation timed out".
 #
 # Terugzetten op de Mac: restore-influx-on-mac.command
 
@@ -25,6 +27,7 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 backup_dir="$HOME/Library/CloudStorage/OneDrive-Persoonlijk/Backups/Pi/influxdb"
 
 partial=""
+staging=""
 target=""
 
 # Houd het Terminal-venster open zodat je het resultaat kunt lezen.
@@ -38,6 +41,9 @@ finish() {
 cleanup() {
     if [ -n "$partial" ] && [ -d "$partial" ]; then
         rm -rf "$partial"
+    fi
+    if [ -n "$staging" ] && [ -d "$staging" ]; then
+        rm -rf "$staging"
     fi
     if [ -n "$target" ]; then
         ssh $ssh_opts "$target" "sudo docker exec influxdb rm -rf /tmp/backup" 2>/dev/null
@@ -69,9 +75,10 @@ printf 'Pi gevonden: %s\n' "$target"
 dest="$backup_dir/influx-backup-$(date +%Y-%m-%d)"
 [ -e "$dest" ] && dest="$dest-$(date +%H%M)"
 [ -e "$dest" ] && finish "FOUT: $dest bestaat al." 1
-partial="$dest.partial"
-rm -rf "$partial"
-mkdir -p "$partial" || finish "FOUT: kan $partial niet aanmaken." 1
+# Eerst lokaal (in de tijdelijke map van macOS), pas na de controle naar OneDrive.
+staging=$(mktemp -d "${TMPDIR:-/tmp}/influx-backup.XXXXXX") || finish "FOUT: kan geen tijdelijke map aanmaken." 1
+local_copy="$staging/backup"
+mkdir -p "$local_copy" || finish "FOUT: kan $local_copy niet aanmaken." 1
 
 # Stap 1: backup maken in de container (de uitvoer per shard is lang; alleen bij een fout tonen).
 printf 'Stap 1: backup maken op de Pi (dit duurt een paar minuten)...\n'
@@ -84,8 +91,8 @@ fi
 rm -f "$log"
 
 # Stap 2: als tar-stroom direct naar de Mac.
-printf 'Stap 2: backup kopieren naar %s...\n' "$dest"
-if ! pi "sudo docker exec influxdb tar -C /tmp/backup -cf - ." | tar -C "$partial" -xf -; then
+printf 'Stap 2: backup kopieren naar een tijdelijke map op deze Mac...\n'
+if ! pi "sudo docker exec influxdb tar -C /tmp/backup -cf - ." | tar -C "$local_copy" -xf -; then
     finish "FOUT: kopieren van de backup is mislukt." 1
 fi
 
@@ -94,7 +101,7 @@ pi "sudo docker exec influxdb rm -rf /tmp/backup"
 
 # Stap 3: controleren tegen het manifest.
 printf 'Stap 3: backup controleren...\n'
-manifests=$(find "$partial" -maxdepth 1 -name '*.manifest')
+manifests=$(find "$local_copy" -maxdepth 1 -name '*.manifest')
 [ "$(printf '%s\n' "$manifests" | grep -c .)" -eq 1 ] || finish "FOUT: verwacht precies 1 manifest in de backup." 1
 
 # Het manifest is JSON met per bestand een regel "fileName" gevolgd door een regel "size".
@@ -102,7 +109,7 @@ errors=0
 count=0
 while read -r name size; do
     count=$((count + 1))
-    file="$partial/$name"
+    file="$local_copy/$name"
     if [ ! -f "$file" ]; then
         printf '  ontbreekt: %s\n' "$name"
         errors=$((errors + 1))
@@ -118,9 +125,16 @@ done < <(awk -F'"' '/"fileName"/ {name = $4} /"size"/ && name != "" {gsub(/[^0-9
 [ "$count" -gt 0 ] || finish "FOUT: geen bestanden gevonden in het manifest." 1
 [ "$errors" -eq 0 ] || finish "FOUT: $errors van de $count bestanden kloppen niet; backup niet bewaard." 1
 
-# Stap 4: definitieve naam.
+# Stap 4: naar OneDrive, de kopie vergelijken, dan de definitieve naam.
+printf 'Stap 4: backup naar %s kopieren...\n' "$dest"
+partial="$dest.partial"
+rm -rf "$partial"
+cp -R "$local_copy" "$partial" || finish "FOUT: kopieren naar de backupmap is mislukt." 1
+diff -rq "$local_copy" "$partial" >/dev/null || finish "FOUT: de kopie in de backupmap wijkt af van de lokale backup." 1
 mv "$partial" "$dest" || finish "FOUT: kan $partial niet hernoemen." 1
 partial=""
+rm -rf "$staging"
+staging=""
 
 printf '\nGelukt: %s bestanden gecontroleerd, %s in %s\n' "$count" "$(du -sh "$dest" | cut -f1)" "$dest"
 printf '\nAlle InfluxDB-backups in deze map:\n'
