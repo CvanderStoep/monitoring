@@ -97,7 +97,7 @@
       "id": 2,
       "type": "stat",
       "title": "Winst vandaag",
-      "description": "Met salderen: (ontladen − geladen) × (marktprijs + energiebelasting).",
+      "description": "Zonder salderen (vanaf 2027): wat de batterij bespaart op afname (marktprijs + energiebelasting €0,1065) min wat er minder wordt teruggeleverd (marktprijs, geen terugleverkosten).",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -115,7 +115,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: today)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_saldering_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: today)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_zonder_saldering_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -163,7 +163,7 @@
       "id": 3,
       "type": "stat",
       "title": "Winst deze maand",
-      "description": "",
+      "description": "Zonder salderen (vanaf 2027): wat de batterij bespaart op afname (marktprijs + energiebelasting €0,1065) min wat er minder wordt teruggeleverd (marktprijs, geen terugleverkosten).",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -181,7 +181,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: month)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_saldering_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: month)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_zonder_saldering_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -228,7 +228,7 @@
       "id": 4,
       "type": "stat",
       "title": "Winst totaal",
-      "description": "Sinds de start van de berekening (17 november 2026).",
+      "description": "Sinds de start van de berekening (17 november 2026). Zonder salderen (vanaf 2027): wat de batterij bespaart op afname (marktprijs + energiebelasting €0,1065) min wat er minder wordt teruggeleverd (marktprijs, geen terugleverkosten).",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -246,72 +246,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: 2026-01-01T00:00:00Z)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_saldering_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyEUR",
-          "decimals": 2,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#F2495C",
-                "value": null
-              },
-              {
-                "color": "#73BF69",
-                "value": 0
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "id": 5,
-      "type": "stat",
-      "title": "Zonder salderen (maand)",
-      "description": "Winst als salderen niet meer bestaat (vanaf 2027): minder afname tegen het volle tarief, minder teruglevering tegen de terugleverprijs.",
-      "datasource": {
-        "type": "influxdb",
-        "uid": "FcHP1367k"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 3,
-        "x": 12,
-        "y": 0
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "FcHP1367k"
-          },
-          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: month)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_zonder_saldering_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: 2026-01-01T00:00:00Z)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_zonder_saldering_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -366,7 +301,7 @@
       "gridPos": {
         "h": 5,
         "w": 3,
-        "x": 15,
+        "x": 12,
         "y": 0
       },
       "targets": [
@@ -420,7 +355,7 @@
       "gridPos": {
         "h": 5,
         "w": 3,
-        "x": 18,
+        "x": 15,
         "y": 0
       },
       "targets": [
@@ -473,8 +408,8 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 21,
+        "w": 6,
+        "x": 18,
         "y": 0
       },
       "targets": [
@@ -880,7 +815,7 @@
       "id": 20,
       "type": "barchart",
       "title": "Winst per dag (30 dagen)",
-      "description": "Een negatieve dag: er is meer geladen dan ontladen, of geladen tegen een hogere prijs dan ontladen.",
+      "description": "Zonder salderen. Een negatieve dag: de batterij kostte die dag meer (extra afname, minder teruglevering) dan hij bespaarde.",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -898,7 +833,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 29d, from: date.truncate(t: now(), unit: 1d)))\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_saldering_eur\" or r._field == \"profit_zonder_saldering_eur\"))\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field: if r._field == \"profit_saldering_eur\" then \"Met salderen\" else if r._field == \"profit_zonder_saldering_eur\" then \"Zonder salderen\" else r._field}))\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])"
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 29d, from: date.truncate(t: now(), unit: 1d)))\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and r._field == \"profit_zonder_saldering_eur\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field: \"Winst zonder salderen\"}))\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])"
         }
       ],
       "fieldConfig": {
@@ -915,22 +850,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Met salderen"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#73BF69"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Zonder salderen"
+              "options": "Winst zonder salderen"
             },
             "properties": [
               {
@@ -1066,7 +986,7 @@
       },
       "timeFrom": "now/y",
       "hideTimeOverride": true,
-      "description": "Winst per dag opgeteld sinds de start van de berekening.",
+      "description": "Winst zonder salderen per dag, opgeteld sinds de start van de berekening.",
       "targets": [
         {
           "refId": "A",
@@ -1074,7 +994,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nfrom(bucket: \"localdatadb2\")\n  |> range(start: 2026-01-01T00:00:00Z)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_saldering_eur\" or r._field == \"profit_zonder_saldering_eur\"))\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> cumulativeSum()\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field:\n      if r._field == \"profit_saldering_eur\" then \"Met salderen\" else \"Zonder salderen\"}))\n  |> group(columns: [\"_field\"])"
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nfrom(bucket: \"localdatadb2\")\n  |> range(start: 2026-01-01T00:00:00Z)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and r._field == \"profit_zonder_saldering_eur\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> cumulativeSum()\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field: \"Winst zonder salderen\"}))\n  |> group(columns: [\"_field\"])"
         }
       ],
       "fieldConfig": {
@@ -1094,22 +1014,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Met salderen"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#73BF69"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Zonder salderen"
+              "options": "Winst zonder salderen"
             },
             "properties": [
               {
@@ -1118,10 +1023,6 @@
                   "mode": "fixed",
                   "fixedColor": "#5794F2"
                 }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
               }
             ]
           }
