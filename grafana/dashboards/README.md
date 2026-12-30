@@ -2,17 +2,22 @@
 
 | Bestand | Dashboard | uid |
 |---|---|---|
+| `energie.json` | "Energie": overzicht van zon, net, thuisbatterij, auto en stroomprijs onder elkaar | `energie` |
 | `zonnepanelen.json` | "Zonnepanelen": opbrengst nu/vandaag/maand/jaar, zelfverbruik, dit jaar vs. vorig jaar | `zonnepanelen` |
+| `thuisbatterij.json` | "Thuisbatterij": winst zonder salderen, laden/ontladen, laadniveau, prijzen | `thuisbatterij` |
+| `auto-laden.json` | "Auto laden": wanneer de auto echt laadt, laadstatus, prijs en kWh per dag | `auto-laden` |
 | `weer.json` | "Weer": buiten (OpenWeatherMap, Buienradar), binnen (Hue), wind, regen, steden | `weer` |
-| `thuisbatterij.json` | "Thuisbatterij": winst (met/zonder salderen), laden/ontladen, laadniveau, prijzen | `thuisbatterij` |
-| `ev-charging.json` | "Laadalgoritme (ev-charging)": wat ev-charging zou doen naast wat de laadpaal deed | `ev-charging` |
+
+Bovenaan elk dashboard staan links naar de andere (veld `links`, in alle vijf gelijk). Laadscenario's staan bewust niet in
+Grafana: die draaien op de Mac en maken een eigen grafiek (`ev-charging/scenarios/`). Het dashboard "Laadalgoritme"
+(`ev-charging.json`) is vervangen door "Auto laden".
 
 Deze bestanden zijn de **enige bron**: bij `docker compose up` laadt Grafana op de Mac en op de Pi
 precies deze versies (provisioning, zie `grafana/provisioning/dashboards/dashboards.yml`; elk `.json`-bestand
 in deze map wordt geladen).
 
 Het oude dashboard "Home automation logging RP400" (`home-automation.json`, uid `DtSJnhzgz`) is op
-2026-11-29 verwijderd; de vier dashboards hierboven nemen alles over. Terughalen kan uit de git-historie
+2026-11-29 verwijderd; de dashboards hierboven nemen alles over. Terughalen kan uit de git-historie
 (`git log -- grafana/dashboards/home-automation.json`).
 
 In `zonnepanelen.json` rekenen de dagtotalen bewust in UTC: de omvormer zette `power today` (in elk geval

@@ -1,0 +1,677 @@
+{
+  "uid": "auto-laden",
+  "title": "Auto laden",
+  "description": "Wanneer de auto echt laadt, en bij welke stroomprijs. Scenario's staan hier niet in; die draaien op de Mac (ev-charging/scenarios). Bron: monitoring/grafana/dashboards/auto-laden.json",
+  "tags": [
+    "auto",
+    "laadpaal"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "5m",
+  "schemaVersion": 42,
+  "version": 1,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Energie",
+      "type": "link",
+      "url": "/d/energie",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    },
+    {
+      "title": "Zonnepanelen",
+      "type": "link",
+      "url": "/d/zonnepanelen",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    },
+    {
+      "title": "Thuisbatterij",
+      "type": "link",
+      "url": "/d/thuisbatterij",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    },
+    {
+      "title": "Auto laden",
+      "type": "link",
+      "url": "/d/auto-laden",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    },
+    {
+      "title": "Weer",
+      "type": "link",
+      "url": "/d/weer",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Nu",
+      "description": "Status van de laadpaal.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charger_mode\" and r._field == \"state\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "disconnected": {
+                  "text": "los",
+                  "color": "#3D414A",
+                  "index": 0
+                },
+                "connected_requesting": {
+                  "text": "aangesloten, wacht",
+                  "color": "#6C737E",
+                  "index": 1
+                },
+                "connected_charging": {
+                  "text": "laadt",
+                  "color": "#73BF69",
+                  "index": 2
+                },
+                "connected_finished": {
+                  "text": "vol",
+                  "color": "#5794F2",
+                  "index": 3
+                },
+                "unknown": {
+                  "text": "?",
+                  "color": "#3D414A",
+                  "index": 4
+                },
+                "unavailable": {
+                  "text": "?",
+                  "color": "#3D414A",
+                  "index": 5
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^_value$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Vermogen nu",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Geladen vandaag",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 10,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nbegin = date.truncate(t: now(), unit: 1d)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 7d, from: begin))\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> aggregateWindow(every: 1m, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= begin and r._time <= now())\n  |> sum()\n  |> map(fn: (r) => ({_time: now(), _value: r._value / 60000.0}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#73BF69"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Geladen deze maand",
+      "description": "",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 14,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nbegin = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 7d, from: begin))\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> aggregateWindow(every: 1m, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= begin and r._time <= now())\n  |> sum()\n  |> map(fn: (r) => ({_time: now(), _value: r._value / 60000.0}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#73BF69"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Gemiddelde laadprijs (30 dagen)",
+      "description": "Per kWh, incl. energiebelasting, alsof alles van het net kwam; eigen zon is dus niet verrekend.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 19,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"join\"\nimport \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nbegin = date.sub(d: 29d, from: date.truncate(t: now(), unit: 1d))\nladen = from(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 7d, from: begin))\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> aggregateWindow(every: 1m, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= begin and r._time <= now())\n  |> aggregateWindow(every: 1h, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, kwh: r._value / 60000.0}))\n  |> group()\nprijs = from(bucket: \"localdatadb2\")\n  |> range(start: begin)\n  |> filter(fn: (r) => r._measurement == \"energy_prices\" and r._field == \"price\")\n  |> map(fn: (r) => ({_time: r._time, prijs: r._value + 0.1065}))\n  |> group()\njoin.inner(left: laden, right: prijs, on: (l, r) => l._time == r._time, as: (l, r) => ({_time: l._time, kwh: l.kwh, eur: l.kwh * r.prijs}))\n  |> reduce(identity: {kwh: 0.0, eur: 0.0}, fn: (r, accumulator) => ({kwh: accumulator.kwh + r.kwh, eur: accumulator.eur + r.eur}))\n  |> filter(fn: (r) => r.kwh > 0.0)\n  |> map(fn: (r) => ({_time: now(), _value: r.eur / r.kwh}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Laden",
+      "description": "Echt laadvermogen van de auto.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 7d, from: v.timeRangeStart), stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  // HA schrijft alleen bij verandering: eerst per minuut de laatste waarde doortrekken, dan pas middelen\n  |> aggregateWindow(every: 1m, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= v.timeRangeStart and r._time <= now())\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> keep(columns: [\"_time\", \"_value\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatt",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 30,
+            "showPoints": "never",
+            "spanNulls": 3600000,
+            "axisWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Laadvermogen"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "state-timeline",
+      "title": "Laadstatus",
+      "description": "Status van de laadpaal: los, aangesloten maar nog niet aan het laden, laadt, of vol.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nbron = (start, stop) => from(bucket: \"localdatadb2\")\n  |> range(start: start, stop: stop)\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charger_mode\" and r._field == \"state\")\n  |> keep(columns: [\"_time\", \"_value\"])\n// de status van voor de gekozen periode geldt nog aan het begin ervan\nvoor = bron(start: date.sub(d: 30d, from: v.timeRangeStart), stop: v.timeRangeStart)\n  |> last()\n  |> map(fn: (r) => ({_time: v.timeRangeStart, _value: r._value}))\nunion(tables: [voor, bron(start: v.timeRangeStart, stop: v.timeRangeStop)])\n  |> group()\n  |> sort(columns: [\"_time\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "axisWidth": 70
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#6C737E"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "disconnected": {
+                  "text": "los",
+                  "color": "#3D414A",
+                  "index": 0
+                },
+                "connected_requesting": {
+                  "text": "aangesloten, wacht",
+                  "color": "#6C737E",
+                  "index": 1
+                },
+                "connected_charging": {
+                  "text": "laadt",
+                  "color": "#73BF69",
+                  "index": 2
+                },
+                "connected_finished": {
+                  "text": "vol",
+                  "color": "#5794F2",
+                  "index": 3
+                },
+                "unknown": {
+                  "text": "?",
+                  "color": "#3D414A",
+                  "index": 4
+                },
+                "unavailable": {
+                  "text": "?",
+                  "color": "#3D414A",
+                  "index": 5
+                }
+              }
+            }
+          ],
+          "displayName": "Laadpaal"
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "center",
+        "rowHeight": 0.85,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Stroomprijs incl. energiebelasting",
+      "description": "Wat je per kWh van het net betaalt: marktprijs per uur (EnergyZero, incl. btw) plus 0,1065 EUR energiebelasting.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"energy_prices\" and r._field == \"price\")\n  // energiebelasting incl. btw, zelfde tarief als ENERGY_TAX in battery-revenue\n  |> map(fn: (r) => ({_time: r._time, _value: r._value + 0.1065}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "decimals": 2,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": 3600000,
+            "axisWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Prijs"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "barchart",
+      "title": "Geladen per dag (30 dagen)",
+      "description": "Energie die de auto per dag laadde (kWh).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 23
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nbegin = date.sub(d: 29d, from: date.truncate(t: now(), unit: 1d))\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 7d, from: begin))\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> aggregateWindow(every: 1m, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= begin and r._time <= now())\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: r._value / 60000.0, _field: \"Geladen\"}))\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "decimals": 1,
+          "custom": {
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "lineWidth": 0
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#73BF69"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xTickLabelRotation": -45,
+        "xTickLabelSpacing": 100,
+        "showValue": "never",
+        "barWidth": 0.8,
+        "groupWidth": 0.75,
+        "orientation": "vertical",
+        "stacking": "none",
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    }
+  ]
+}
