@@ -170,7 +170,7 @@
       "id": 2,
       "type": "stat",
       "title": "Winst vandaag",
-      "description": "Zonder salderen (vanaf 2027): wat de batterij bespaart op afname (marktprijs + energiebelasting €0,1065) min wat er minder wordt teruggeleverd (marktprijs, geen terugleverkosten).",
+      "description": "Zonder salderen. Laadkosten tellen pas mee als de stroom de batterij verlaat. Met energiebelasting €0,1065.",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -188,7 +188,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: today)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_zonder_saldering_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: today)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_verschoven_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -931,7 +931,7 @@
       "id": 20,
       "type": "barchart",
       "title": "Winst per dag (30 dagen)",
-      "description": "Zonder salderen. Een negatieve dag: de batterij kostte die dag meer (extra afname, minder teruglevering) dan hij bespaarde.",
+      "description": "Zonder salderen. Laadkosten tellen pas mee als de stroom de batterij verlaat. Beschikbaar vanaf 12 december 2026.",
       "datasource": {
         "type": "influxdb",
         "uid": "FcHP1367k"
@@ -949,7 +949,7 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 29d, from: date.truncate(t: now(), unit: 1d)))\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and r._field == \"profit_zonder_saldering_eur\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field: \"Winst zonder salderen\"}))\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])"
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 29d, from: date.truncate(t: now(), unit: 1d)))\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and r._field == \"profit_verschoven_eur\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field: \"Winst zonder salderen\"}))\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])"
         }
       ],
       "fieldConfig": {

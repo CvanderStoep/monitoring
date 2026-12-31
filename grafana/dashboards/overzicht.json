@@ -386,10 +386,10 @@
             "type": "influxdb",
             "uid": "FcHP1367k"
           },
-          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: today)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_zonder_saldering_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: today)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_verschoven_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
         }
       ],
-      "description": "Zonder salderen. Rood = verlies.",
+      "description": "Zonder salderen. Laadkosten tellen pas mee als de stroom de batterij verlaat. Rood = verlies.",
       "fieldConfig": {
         "defaults": {
           "unit": "currencyEUR",
@@ -1037,6 +1037,61 @@
       },
       "panels": [
         {
+          "id": 24,
+          "type": "stat",
+          "title": "Laadkosten nog in de batterij",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "gridPos": {
+            "h": 3,
+            "w": 24,
+            "x": 0,
+            "y": 35
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "influxdb",
+                "uid": "FcHP1367k"
+              },
+              "query": "from(bucket: \"localdatadb2\")\n  |> range(start: -1d)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and r._field == \"stored_cost_eur\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value < 0.005 and r._value > -0.005 then 0.0 else r._value}))\n  |> keep(columns: [\"_value\"])"
+            }
+          ],
+          "description": "Wat de stroom die nu in de batterij zit, bij het laden heeft gekost.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyEUR",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#35B588"
+              },
+              "decimals": 2,
+              "noValue": "€0.00"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "text": {
+              "valueSize": 30
+            }
+          }
+        },
+        {
           "id": 18,
           "type": "timeseries",
           "title": "Laadniveau",
@@ -1048,7 +1103,7 @@
             "h": 7,
             "w": 12,
             "x": 0,
-            "y": 35
+            "y": 38
           },
           "targets": [
             {
@@ -1107,7 +1162,7 @@
             "h": 7,
             "w": 12,
             "x": 12,
-            "y": 35
+            "y": 38
           },
           "targets": [
             {
@@ -1116,10 +1171,10 @@
                 "type": "influxdb",
                 "uid": "FcHP1367k"
               },
-              "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 13d, from: date.truncate(t: now(), unit: 1d)))\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and r._field == \"profit_zonder_saldering_eur\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field: \"Winst zonder salderen\"}))\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])"
+              "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 13d, from: date.truncate(t: now(), unit: 1d)))\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and r._field == \"profit_verschoven_eur\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field: \"Winst zonder salderen\"}))\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])"
             }
           ],
-          "description": "Zonder salderen.",
+          "description": "Zonder salderen. Laadkosten tellen pas mee als de stroom de batterij verlaat.",
           "fieldConfig": {
             "defaults": {
               "unit": "currencyEUR",
