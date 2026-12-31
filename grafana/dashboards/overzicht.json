@@ -1,0 +1,1320 @@
+{
+  "uid": "overzicht",
+  "title": "Overzicht",
+  "description": "Eerste blik: de belangrijkste waarden, daaronder per onderwerp de grafieken. Bron: monitoring/grafana/dashboards/overzicht.json",
+  "tags": [
+    "energie"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "5m",
+  "schemaVersion": 42,
+  "version": 1,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Overzicht",
+      "type": "link",
+      "url": "/d/overzicht",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    },
+    {
+      "title": "Energie",
+      "type": "link",
+      "url": "/d/energie",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    },
+    {
+      "title": "Zonnepanelen",
+      "type": "link",
+      "url": "/d/zonnepanelen",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    },
+    {
+      "title": "Thuisbatterij",
+      "type": "link",
+      "url": "/d/thuisbatterij",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    },
+    {
+      "title": "Auto laden",
+      "type": "link",
+      "url": "/d/auto-laden",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    },
+    {
+      "title": "Weer",
+      "type": "link",
+      "url": "/d/weer",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Net nu",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "g = (e) => from(bucket: \"localdatadb2\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r.entity_id == e and r._field == \"value\")\n  |> last()\n  |> keep(columns: [\"_value\"])\naf = g(e: \"tibber_pulse_scheepmakersingel_1_power\") |> map(fn: (r) => ({_time: now(), _value: float(v: r._value)}))\nterug = g(e: \"tibber_pulse_scheepmakersingel_1_power_production\") |> map(fn: (r) => ({_time: now(), _value: float(v: r._value) * -1.0}))\nunion(tables: [af, terug]) |> group() |> sum() |> map(fn: (r) => ({_time: now(), _value: r._value}))\n  |> map(fn: (r) => ({r with _value: float(v: int(v: r._value))}))"
+        }
+      ],
+      "description": "Onder nul = teruglevering.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5B9FD6"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Zon nu",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"solarpanel\" and r._field == \"power\" and r._value < 4000.0)\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> map(fn: (r) => ({r with _value: float(v: int(v: r._value))}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#E0A030"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Stroomprijs per kWh",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: -2h, stop: now())\n  |> filter(fn: (r) => r._measurement == \"energy_prices\" and r._field == \"price\")\n  |> last()\n  // energiebelasting incl. btw, zelfde tarief als ENERGY_TAX in battery-revenue\n  |> map(fn: (r) => ({_time: r._time, _value: r._value + 0.1065}))"
+        }
+      ],
+      "description": "Incl. energiebelasting.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#EC835A"
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Thuisbatterij",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r.entity_id == \"plug_in_battery_state_of_charge\" and r._field == \"value\")\n  |> last()\n  |> keep(columns: [\"_value\"])"
+        }
+      ],
+      "description": "Laadniveau.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#35B588"
+          },
+          "decimals": 0,
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Auto vandaag",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"contrib/tomhollingworth/events\"\nimport \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nbegin = date.truncate(t: now(), unit: 1d)\n// Elke meting geldt tot de volgende (HA schrijft alleen bij verandering): kWh = vermogen x tijd tot het volgende punt.\n// Extra punten op elk heel uur knippen dat op uur- en daggrenzen. Bewust geen minuutraster: te zwaar voor de Pi.\nruw = from(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 7d, from: begin), stop: now())\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> keep(columns: [\"_time\", \"_value\", \"_start\", \"_stop\"])\nuren = ruw\n  |> aggregateWindow(every: 1h, fn: last, createEmpty: true, location: timezone.utc)\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value)\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: r._value), bron: 0}))\nkwh = union(tables: [uren, ruw |> map(fn: (r) => ({_time: r._time, _value: float(v: r._value), bron: 1}))])\n  |> group()\n  |> sort(columns: [\"_time\", \"bron\"])\n  |> events.duration(unit: 1s, stop: now())\n  |> filter(fn: (r) => r._time >= begin and r._time < now())\n  |> map(fn: (r) => ({_time: r._time, _value: r._value * float(v: r.duration) / 3600000.0}))\nkwh\n  |> sum()\n  |> map(fn: (r) => ({_time: now(), _value: r._value}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kWh",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#A68BE0"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Winst batterij vandaag",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntoday = date.truncate(t: now(), unit: 1d)\nmonth = date.truncate(t: now(), unit: 1mo)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: today)\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and (r._field == \"profit_zonder_saldering_eur\"))\n  |> sum()\n  |> keep(columns: [\"_value\"])"
+        }
+      ],
+      "description": "Zonder salderen. Rood = verlies.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "noValue": "€0.00",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#F2495C",
+                "value": null
+              },
+              {
+                "color": "#35B588",
+                "value": -0.005
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Zon vandaag",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\ntoday = date.truncate(t: now(), unit: 1d)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: today)\n  |> filter(fn: (r) => r._measurement == \"solarpanel\" and r._field == \"power today\" and r.location == \"Delfgauw\")\n  |> filter(fn: (r) => r._value < 40.0)\n  |> max()\n  |> keep(columns: [\"_value\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kWh",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#E0A030"
+          },
+          "decimals": 1,
+          "noValue": "0 kWh"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 30
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Goedkoopst om",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\ntwee = (n) => if n < 10 then \"0\" + string(v: n) else string(v: n)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.truncate(t: now(), unit: 1h), stop: 36h)\n  |> filter(fn: (r) => r._measurement == \"energy_prices\" and r._field == \"price\")\n  |> group()\n  |> sort(columns: [\"_value\", \"_time\"])\n  |> limit(n: 1)\n  |> map(fn: (r) => ({_value: twee(n: date.hour(t: r._time)) + \":00\"}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#EC835A"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 30
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Batterij nu",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r.entity_id == \"plug_in_battery_power\" and r._field == \"value\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> map(fn: (r) => ({r with _value: float(v: int(v: r._value))}))"
+        }
+      ],
+      "description": "Positief = laden, negatief = ontladen.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#35B588"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 30
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Auto nu",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> map(fn: (r) => ({r with _value: float(v: int(v: r._value))}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#A68BE0"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "text": {
+          "valueSize": 30
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "Stroomprijs",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 11
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "barchart",
+      "title": "Prijs per uur, incl. energiebelasting",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nuur = date.truncate(t: now(), unit: 1h)\ntwee = (n) => if n < 10 then \"0\" + string(v: n) else string(v: n)\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 12h, from: uur), stop: 36h)\n  |> filter(fn: (r) => r._measurement == \"energy_prices\" and r._field == \"price\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  // energiebelasting incl. btw, zelfde tarief als ENERGY_TAX in battery-revenue\n  |> map(fn: (r) => ({uur: twee(n: date.hour(t: r._time)) + \":00\", soort: if r._time < uur then \"Geweest\" else if r._time == uur then \"Nu\" else \"Komend\", _value: r._value + 0.1065, _time: r._time}))\n  |> pivot(rowKey: [\"_time\", \"uur\"], columnKey: [\"soort\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])\n  |> drop(columns: [\"_time\"])"
+        }
+      ],
+      "description": "Lichte balken zijn geweest, de witte is het lopende uur.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#EC835A"
+          },
+          "custom": {
+            "fillOpacity": 90,
+            "gradientMode": "none",
+            "lineWidth": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Geweest"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7A4A3A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Nu"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E6E8EE"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Komend"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#EC835A"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 100,
+        "showValue": "never",
+        "barWidth": 0.8,
+        "groupWidth": 0.75,
+        "orientation": "vertical",
+        "stacking": "normal",
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xField": "uur"
+      }
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "Net en zon",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "panels": []
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Net",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\n// raster: normaal per minuut; bij een lange periode grover, anders is het te zwaar voor de Pi\nraster = if int(v: v.windowPeriod) > int(v: 10m) then v.windowPeriod else 1m\n// HA schrijft alleen bij verandering: eerst de laatste waarde doortrekken, dan pas middelen\nha = (e, naam) => from(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 1d, from: v.timeRangeStart), stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.entity_id == e and r._field == \"value\")\n  |> aggregateWindow(every: raster, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= v.timeRangeStart and r._time <= now())\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: r._value), naam: naam}))\n  |> group()\nunion(tables: [\n  ha(e: \"tibber_pulse_scheepmakersingel_1_power\", naam: \"afname\"),\n  ha(e: \"tibber_pulse_scheepmakersingel_1_power_production\", naam: \"terug\")\n])\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"naam\"], valueColumn: \"_value\")\n  |> filter(fn: (r) => exists r.afname)\n  |> map(fn: (r) => ({_time: r._time, _value: r.afname - (if exists r.terug then r.terug else 0.0)}))\n  |> sort(columns: [\"_time\"])"
+        }
+      ],
+      "description": "Onder nul = teruglevering.",
+      "interval": "10m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5B9FD6"
+          },
+          "displayName": "Net",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "spanNulls": 3600000,
+            "axisWidth": 60
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Zon",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"solarpanel\" and r._field == \"power\" and r.location == \"Delfgauw\")\n  |> filter(fn: (r) => r._value < 4000.0)\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false, timeSrc: \"_start\")\n  |> keep(columns: [\"_time\", \"_value\"])"
+        }
+      ],
+      "interval": "10m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#E0A030"
+          },
+          "displayName": "Zon",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "spanNulls": 3600000,
+            "axisWidth": 60
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "barchart",
+      "title": "Zon per dag (14 dagen)",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 27
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 13d, from: date.truncate(t: now(), unit: 1d)))\n  |> filter(fn: (r) => r._measurement == \"solarpanel\" and r._field == \"power today\" and r.location == \"Delfgauw\")\n  |> filter(fn: (r) => r._value < 40.0)\n  |> aggregateWindow(every: 1d, fn: max, createEmpty: false, timeSrc: \"_start\")\n  |> keep(columns: [\"_time\", \"_value\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kWh",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#E0A030"
+          },
+          "displayName": "Zon",
+          "custom": {
+            "fillOpacity": 90,
+            "gradientMode": "none",
+            "lineWidth": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:D/M"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 100,
+        "showValue": "never",
+        "barWidth": 0.8,
+        "groupWidth": 0.75,
+        "orientation": "vertical",
+        "stacking": "none",
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Huisverbruik",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "FcHP1367k"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 27
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "query": "import \"date\"\n// raster: normaal per minuut; bij een lange periode grover, anders is het te zwaar voor de Pi\nraster = if int(v: v.windowPeriod) > int(v: 10m) then v.windowPeriod else 1m\n// HA schrijft alleen bij verandering: eerst de laatste waarde doortrekken, dan pas middelen\nha = (e, naam) => from(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 1d, from: v.timeRangeStart), stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.entity_id == e and r._field == \"value\")\n  |> aggregateWindow(every: raster, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= v.timeRangeStart and r._time <= now())\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: r._value), naam: naam}))\n  |> group()\nunion(tables: [\n  ha(e: \"tibber_pulse_scheepmakersingel_1_power\", naam: \"afname\"),\n  ha(e: \"tibber_pulse_scheepmakersingel_1_power_production\", naam: \"terug\"),\n  ha(e: \"plug_in_battery_power\", naam: \"accu\"),\n  ha(e: \"marielle_van_ooi_charge_power\", naam: \"auto\"),\n  from(bucket: \"localdatadb2\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"solarpanel\" and r._field == \"power\" and r.location == \"Delfgauw\")\n  |> filter(fn: (r) => r._value < 4000.0)\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, naam: \"zon\"}))\n  |> group()\n])\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"naam\"], valueColumn: \"_value\")\n  |> filter(fn: (r) => exists r.afname and exists r.zon)\n  |> map(fn: (r) => ({_time: r._time, _value: r.afname + r.zon\n      - (if exists r.terug then r.terug else 0.0)\n      - (if exists r.accu then r.accu else 0.0)\n      - (if exists r.auto then r.auto else 0.0)}))\n  |> map(fn: (r) => ({_time: r._time, _value: if r._value < 0.0 then 0.0 else r._value}))\n  |> sort(columns: [\"_time\"])"
+        }
+      ],
+      "description": "Net + zon - thuisbatterij - auto.",
+      "interval": "10m",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8FA3B5"
+          },
+          "displayName": "Huisverbruik",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "spanNulls": 3600000,
+            "axisWidth": 60
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "Thuisbatterij",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "panels": [
+        {
+          "id": 18,
+          "type": "timeseries",
+          "title": "Laadniveau",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 0,
+            "y": 35
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "influxdb",
+                "uid": "FcHP1367k"
+              },
+              "query": "import \"date\"\n// Verandert weinig: laatste waarde doortrekken, tot 7 dagen terug zoeken\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 7d, from: v.timeRangeStart), stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.entity_id == \"plug_in_battery_state_of_charge\" and r._field == \"value\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= v.timeRangeStart and r._time <= now())\n  |> keep(columns: [\"_time\", \"_value\"])"
+            }
+          ],
+          "interval": "10m",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#35B588"
+              },
+              "displayName": "Laadniveau",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": 3600000,
+                "axisWidth": 60
+              },
+              "min": 0,
+              "max": 100
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": false
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 19,
+          "type": "barchart",
+          "title": "Winst per dag (14 dagen)",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 12,
+            "y": 35
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "influxdb",
+                "uid": "FcHP1367k"
+              },
+              "query": "import \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 13d, from: date.truncate(t: now(), unit: 1d)))\n  |> filter(fn: (r) => r._measurement == \"battery_revenue\" and r._field == \"profit_zonder_saldering_eur\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field: \"Winst zonder salderen\"}))\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])"
+            }
+          ],
+          "description": "Zonder salderen.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyEUR",
+              "decimals": 2,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#35B588"
+              },
+              "displayName": "Winst",
+              "custom": {
+                "fillOpacity": 90,
+                "gradientMode": "none",
+                "lineWidth": 0
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "time:D/M"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "xTickLabelRotation": 0,
+            "xTickLabelSpacing": 100,
+            "showValue": "never",
+            "barWidth": 0.8,
+            "groupWidth": 0.75,
+            "orientation": "vertical",
+            "stacking": "none",
+            "legend": {
+              "showLegend": false,
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "row",
+      "title": "Auto",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "panels": [
+        {
+          "id": 21,
+          "type": "timeseries",
+          "title": "Laden",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 0,
+            "y": 36
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "influxdb",
+                "uid": "FcHP1367k"
+              },
+              "query": "import \"date\"\n// Verandert weinig: laatste waarde doortrekken, tot 7 dagen terug zoeken\nfrom(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 7d, from: v.timeRangeStart), stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value and r._time >= v.timeRangeStart and r._time <= now())\n  |> keep(columns: [\"_time\", \"_value\"])"
+            }
+          ],
+          "interval": "10m",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#A68BE0"
+              },
+              "displayName": "Laden",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "spanNulls": 3600000,
+                "axisWidth": 60
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": false
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          }
+        },
+        {
+          "id": 22,
+          "type": "barchart",
+          "title": "Geladen per dag (14 dagen)",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "FcHP1367k"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 12,
+            "y": 36
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "influxdb",
+                "uid": "FcHP1367k"
+              },
+              "query": "import \"contrib/tomhollingworth/events\"\nimport \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")\nbegin = date.sub(d: 13d, from: date.truncate(t: now(), unit: 1d))\n// Elke meting geldt tot de volgende (HA schrijft alleen bij verandering): kWh = vermogen x tijd tot het volgende punt.\n// Extra punten op elk heel uur knippen dat op uur- en daggrenzen. Bewust geen minuutraster: te zwaar voor de Pi.\nruw = from(bucket: \"localdatadb2\")\n  |> range(start: date.sub(d: 7d, from: begin), stop: now())\n  |> filter(fn: (r) => r.entity_id == \"marielle_van_ooi_charge_power\" and r._field == \"value\")\n  |> keep(columns: [\"_time\", \"_value\", \"_start\", \"_stop\"])\nuren = ruw\n  |> aggregateWindow(every: 1h, fn: last, createEmpty: true, location: timezone.utc)\n  |> fill(usePrevious: true)\n  |> filter(fn: (r) => exists r._value)\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: r._value), bron: 0}))\nkwh = union(tables: [uren, ruw |> map(fn: (r) => ({_time: r._time, _value: float(v: r._value), bron: 1}))])\n  |> group()\n  |> sort(columns: [\"_time\", \"bron\"])\n  |> events.duration(unit: 1s, stop: now())\n  |> filter(fn: (r) => r._time >= begin and r._time < now())\n  |> map(fn: (r) => ({_time: r._time, _value: r._value * float(v: r.duration) / 3600000.0}))\nkwh\n  |> map(fn: (r) => ({_time: date.truncate(t: r._time, unit: 1d), _value: r._value}))\n  |> group(columns: [\"_time\"])\n  |> sum()\n  |> group()\n  |> rename(columns: {_value: \"Geladen\"})\n  |> sort(columns: [\"_time\"])"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: kWh",
+              "decimals": 1,
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#A68BE0"
+              },
+              "displayName": "Geladen",
+              "custom": {
+                "fillOpacity": 90,
+                "gradientMode": "none",
+                "lineWidth": 0
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "time:D/M"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "xTickLabelRotation": 0,
+            "xTickLabelSpacing": 100,
+            "showValue": "never",
+            "barWidth": 0.8,
+            "groupWidth": 0.75,
+            "orientation": "vertical",
+            "stacking": "none",
+            "legend": {
+              "showLegend": false,
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,13 +2,14 @@
 
 | Bestand | Dashboard | uid |
 |---|---|---|
+| `overzicht.json` | "Overzicht": eerste blik met grote getallen, daaronder per onderwerp de grafieken (één meetwaarde per grafiek) | `overzicht` |
 | `energie.json` | "Energie": overzicht van zon, net, thuisbatterij, auto en stroomprijs onder elkaar | `energie` |
 | `zonnepanelen.json` | "Zonnepanelen": opbrengst nu/vandaag/maand/jaar, zelfverbruik, dit jaar vs. vorig jaar | `zonnepanelen` |
 | `thuisbatterij.json` | "Thuisbatterij": winst zonder salderen, laden/ontladen, laadniveau, prijzen | `thuisbatterij` |
 | `auto-laden.json` | "Auto laden": wanneer de auto echt laadt, laadstatus, prijs en kWh per dag | `auto-laden` |
 | `weer.json` | "Weer": buiten (OpenWeatherMap, Buienradar), binnen (Hue), wind, regen, steden | `weer` |
 
-Bovenaan elk dashboard staan links naar de andere (veld `links`, in alle vijf gelijk). Laadscenario's staan bewust niet in
+Bovenaan elk dashboard staan links naar de andere (veld `links`, in alle zes gelijk). Laadscenario's staan bewust niet in
 Grafana: die draaien op de Mac en maken een eigen grafiek (`ev-charging/scenarios/`). Het dashboard "Laadalgoritme"
 (`ev-charging.json`) is vervangen door "Auto laden".
 

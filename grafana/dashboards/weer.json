@@ -55,6 +55,18 @@
   },
   "links": [
     {
+      "title": "Overzicht",
+      "type": "link",
+      "url": "/d/overzicht",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
+    },
+    {
       "title": "Energie",
       "type": "link",
       "url": "/d/energie",
