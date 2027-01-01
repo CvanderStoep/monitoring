@@ -2,28 +2,29 @@
 
 | Bestand | Dashboard | uid |
 |---|---|---|
-| `overzicht.json` | "Overzicht": eerste blik met grote getallen, daaronder per onderwerp de grafieken (één meetwaarde per grafiek) | `overzicht` |
-| `energie.json` | "Energie": overzicht van zon, net, thuisbatterij, auto en stroomprijs onder elkaar | `energie` |
-| `zonnepanelen.json` | "Zonnepanelen": opbrengst nu/vandaag/maand/jaar, zelfverbruik, dit jaar vs. vorig jaar | `zonnepanelen` |
-| `thuisbatterij.json` | "Thuisbatterij": winst zonder salderen, laden/ontladen, laadniveau, prijzen | `thuisbatterij` |
-| `auto-laden.json` | "Auto laden": wanneer de auto echt laadt, laadstatus, prijs en kWh per dag | `auto-laden` |
+| `overzicht.json` | "Overzicht": wat levert het op? Vier bedragen over de gekozen periode, daaronder dichtgeklapte secties met details | `overzicht` |
 | `weer.json` | "Weer": buiten (OpenWeatherMap, Buienradar), binnen (Hue), wind, regen, steden | `weer` |
 
-Bovenaan elk dashboard staan links naar de andere (veld `links`, in alle zes gelijk). Laadscenario's staan bewust niet in
-Grafana: die draaien op de Mac en maken een eigen grafiek (`ev-charging/scenarios/`). Het dashboard "Laadalgoritme"
-(`ev-charging.json`) is vervangen door "Auto laden".
+Bovenaan staan links naar elkaar (veld `links`, in beide gelijk). Laadscenario's staan bewust niet in
+Grafana: die draaien op de Mac en maken een eigen grafiek (`ev-charging/scenarios/`).
+
+De dashboards Energie, Zonnepanelen, Thuisbatterij, Auto laden en het vorige Overzicht zijn op 2027-01-01 verwijderd.
+Terughalen kan uit de git-historie, bijvoorbeeld `git show a5fd453:grafana/dashboards/thuisbatterij.json`.
 
 Deze bestanden zijn de **enige bron**: bij `docker compose up` laadt Grafana op de Mac en op de Pi
 precies deze versies (provisioning, zie `grafana/provisioning/dashboards/dashboards.yml`; elk `.json`-bestand
 in deze map wordt geladen).
 
 Het oude dashboard "Home automation logging RP400" (`home-automation.json`, uid `DtSJnhzgz`) is op
-2026-11-29 verwijderd; de dashboards hierboven nemen alles over. Terughalen kan uit de git-historie
+2026-11-29 verwijderd. Terughalen kan uit de git-historie
 (`git log -- grafana/dashboards/home-automation.json`).
 
-In `zonnepanelen.json` rekenen de dagtotalen bewust in UTC: de omvormer zette `power today` (in elk geval
-t/m 2025) pas om middernacht UTC op 0, dus dagvensters in Nederlandse tijd zouden het totaal van gisteren
-dubbel tellen. Nep-punten van de logger (power > 4000 W, power today > 40 kWh) worden weggefilterd.
+De bedragen in `overzicht.json` komen uit de measurements `energy_costs` en `battery_revenue`, per kwartier berekend door
+`battery-revenue`. Zo blijft het dashboard ook bij een lange periode licht voor de Pi.
+
+De jaar- en maandopbrengst in `overzicht.json` komen uit `power month` (t/m mei 2022), de dagteller van de omvormer
+(t/m 2025, alleen de middagwaarde omdat de teller 's nachts soms nog op gisteren staat) en `energy_costs` (vanaf 2026).
+Nep-punten van de logger (power > 4000 W, power today > 40 kWh) worden weggefilterd.
 
 - Formaat: klassiek Grafana-dashboard-JSON (schemaVersion 42).
 - Opslaan in de Grafana-interface staat uit (`allowUiUpdates: false`), zodat Grafana en git

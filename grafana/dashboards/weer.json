@@ -67,54 +67,6 @@
       "tooltip": ""
     },
     {
-      "title": "Energie",
-      "type": "link",
-      "url": "/d/energie",
-      "icon": "dashboard",
-      "targetBlank": false,
-      "keepTime": false,
-      "includeVars": false,
-      "asDropdown": false,
-      "tags": [],
-      "tooltip": ""
-    },
-    {
-      "title": "Zonnepanelen",
-      "type": "link",
-      "url": "/d/zonnepanelen",
-      "icon": "dashboard",
-      "targetBlank": false,
-      "keepTime": false,
-      "includeVars": false,
-      "asDropdown": false,
-      "tags": [],
-      "tooltip": ""
-    },
-    {
-      "title": "Thuisbatterij",
-      "type": "link",
-      "url": "/d/thuisbatterij",
-      "icon": "dashboard",
-      "targetBlank": false,
-      "keepTime": false,
-      "includeVars": false,
-      "asDropdown": false,
-      "tags": [],
-      "tooltip": ""
-    },
-    {
-      "title": "Auto laden",
-      "type": "link",
-      "url": "/d/auto-laden",
-      "icon": "dashboard",
-      "targetBlank": false,
-      "keepTime": false,
-      "includeVars": false,
-      "asDropdown": false,
-      "tags": [],
-      "tooltip": ""
-    },
-    {
       "title": "Weer",
       "type": "link",
       "url": "/d/weer",

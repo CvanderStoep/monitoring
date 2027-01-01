@@ -27,7 +27,7 @@ The main loop is `realtimemonitoring.py`.
 ## Grafana
 * The InfluxDB datasource is provisioned from `grafana/provisioning/datasources/influxdb.yml`
   (token, org and bucket come from `.env`).
-* The dashboards (Energie, Zonnepanelen, Thuisbatterij, Auto laden, Weer) are provisioned from
+* The dashboards (Overzicht, Weer) are provisioned from
   `grafana/dashboards/*.json`. Those files in git are the single source: the Mac and the Pi both load
   exactly these versions. Saving in the Grafana UI is disabled; to change a dashboard, export it to its
   file and commit (see `grafana/dashboards/README.md`). The old dashboard "Home automation logging RP400"
