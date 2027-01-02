@@ -46,6 +46,18 @@
       "asDropdown": false,
       "tags": [],
       "tooltip": ""
+    },
+    {
+      "title": "Raspberry Pi",
+      "type": "link",
+      "url": "/d/raspberry-pi",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false,
+      "asDropdown": false,
+      "tags": [],
+      "tooltip": ""
     }
   ],
   "panels": [

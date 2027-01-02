@@ -4,8 +4,9 @@
 |---|---|---|
 | `overzicht.json` | "Overzicht": wat levert het op? Vier bedragen over de gekozen periode, daaronder dichtgeklapte secties met details | `overzicht` |
 | `weer.json` | "Weer": buiten (OpenWeatherMap, Buienradar), binnen (Hue), wind, regen, steden | `weer` |
+| `raspberry-pi.json` | "Raspberry Pi": CPU, temperatuur, geheugen en schijf van de Pi (via de integratie Systeemmonitor in HA) | `raspberry-pi` |
 
-Bovenaan staan links naar elkaar (veld `links`, in beide gelijk). Laadscenario's staan bewust niet in
+Bovenaan staan links naar elkaar (veld `links`, in alle drie gelijk). Laadscenario's staan bewust niet in
 Grafana: die draaien op de Mac en maken een eigen grafiek (`ev-charging/scenarios/`).
 
 De dashboards Energie, Zonnepanelen, Thuisbatterij, Auto laden en het vorige Overzicht zijn op 2027-01-01 verwijderd.
